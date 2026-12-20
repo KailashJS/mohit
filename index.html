@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohit Kumar Pradhani | Student, Taekwondo Champion &amp; HTML Game Explorer</title>
+<meta name="description" content="Meet Mohit Kumar Pradhani, a young Taekwondo champion and mathematics and technology enthusiast. Explore his photo gallery, video blog and interactive Dino game.">
+<meta name="theme-color" content="#18334b">
+<meta property="og:title" content="Mohit Kumar Pradhani | Student, Taekwondo Champion &amp; HTML Game Explorer">
+<meta property="og:description" content="Meet Mohit Kumar Pradhani, a young Taekwondo champion and mathematics and technology enthusiast. Explore his photo gallery, video blog and interactive Dino game.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<header class="container">
+  <nav aria-label="Main navigation">
+    <div class="brand-row"><a href="#about" class="brand"><span class="brand-mark">MK</span> Mohit Kumar Pradhani</a><button type="button" class="sound-button" id="soundToggle" aria-label="Toggle website sound" aria-pressed="true">🔊 Sound on</button></div>
+    <div class="nav-links">
+      <a href="#about">About me</a>
+      <a href="#media">Photos &amp; vlog</a>
+      <a href="#games" class="nav-game">Play my game 🎮</a>
+    </div>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- SECTION 1: ABOUT ME -->
+  <section id="about" aria-label="About me">
+    <div class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">Class VI · Kendriya Vidyalaya Nabarangpur</p>
+        <h1>Hi, I'm <span>Mohit.</span></h1>
+        <p class="intro">I'm Mohit Kumar Pradhani, a student, a Taekwondo player and a young technology enthusiast. I love mathematics, playing sports, and learning how to build computer games with HTML.</p>
+        <div class="hero-actions">
+          <a class="btn btn-lime" href="#games">🎮 Play the Dino game</a>
+          <a class="btn btn-outline" href="#media">View my photos ↓</a>
+        </div>
+      </div>
+      <div class="portrait">
+        <img id="heroPhoto" src="assets/photos/mohit-005.webp" alt="Mohit Kumar Pradhani smiling beside a lake" fetchpriority="high">
+        <div class="champion">
+          <div class="champion-icon" aria-hidden="true">🏆</div>
+          <div><strong>State-level Taekwondo Champion</strong><small>Under-38 weight category</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="interests">
+      <article class="interest">
+        <div class="interest-icon" aria-hidden="true">🥋</div>
+        <h3>Taekwondo</h3>
+        <p>I am a trained Taekwondo player and a state-level champion in my weight category.</p>
+      </article>
+      <article class="interest">
+        <div class="interest-icon" aria-hidden="true">&lt;/&gt;</div>
+        <h3>Technology &amp; gaming</h3>
+        <p>I enjoy playing computer games and learning to build my own interactive games with HTML, CSS and JavaScript.</p>
+      </article>
+      <article class="interest">
+        <div class="interest-icon" aria-hidden="true">π</div>
+        <h3>Mathematics</h3>
+        <p>Mathematics is my favourite subject. I enjoy learning and solving problems.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 2: MY PHOTOS AND VIDEO BLOG -->
+  <section class="section" id="media">
+    <div class="section-head">
+      <div><h2>My photos &amp; video blog</h2><p>Click any photo to see it in full and choose a cover photo.</p></div>
+    </div>
+    <div id="gallery" class="gallery" aria-label="Photo gallery">
+<button class="photo" type="button" data-photo="0" aria-label="View photograph 1"><img src="assets/photos/mohit-002.webp" alt="Mohit beside the water, photograph 1" loading="lazy"></button>
+<button class="photo" type="button" data-photo="1" aria-label="View photograph 2"><img src="assets/photos/mohit-003.webp" alt="Mohit beside the water, photograph 2" loading="lazy"></button>
+<button class="photo" type="button" data-photo="2" aria-label="View photograph 3"><img src="assets/photos/mohit-004.webp" alt="Mohit beside the water, photograph 3" loading="lazy"></button>
+<button class="photo" type="button" data-photo="3" aria-label="View photograph 4"><img src="assets/photos/mohit-005.webp" alt="Mohit beside the water, photograph 4" loading="lazy"></button>
+<button class="photo" type="button" data-photo="4" aria-label="View photograph 5"><img src="assets/photos/mohit-006.webp" alt="Mohit beside the water, photograph 5" loading="lazy"></button>
+</div>
+    <article class="video-card">
+      <div class="video-cover" id="videoCover">
+        <button class="video-launch" id="loadVideo" aria-label="Play Mohit’s video blog in this page"><img id="videoThumbnail" src="https://i.ytimg.com/vi/nol0zFSGcOo/hqdefault.jpg" alt="YouTube video preview" loading="lazy"><span class="play-icon" aria-hidden="true">▶</span></button>
+      </div>
+      <div class="video-copy">
+        <h3>My video blog</h3>
+        <p>Press play on the video preview to watch my vlog here, without leaving my portfolio.</p>
+        <button class="textbutton" id="closeVideo" hidden>Close video</button>
+        <span class="external-note">Internet connection required. If embedded playback is blocked, <a href="https://www.youtube.com/watch?v=nol0zFSGcOo" target="_blank" rel="noopener noreferrer">open the original video</a>.</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- SECTION 3: MY HTML GAME -->
+  <section class="section game-section" id="games">
+    <div class="section-head">
+      <div><h2>My Dino game</h2><p>Milo's Jungle Dash — the offline HTML game I am learning with.</p></div>
+    </div>
+    <div class="game-wrap">
+      <iframe id="gameFrame" title="Play Milo’s Jungle Dash" src="game.html" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="game-note">
+      <span>On phones and tablets, tap anywhere on the game screen to jump. On computers, press Space or ↑. Tap again while airborne for a double jump.</span>
+      <a class="textbutton" href="game.html" target="_blank" rel="noopener">Open game on its own</a>
+    </div>
+  </section>
+</main>
+
+<footer class="container">
+  <strong>Mohit Kumar Pradhani</strong>
+  <a href="#about">Back to top ↑</a>
+</footer>
+
+<!-- A lightbox displays the photos at a larger size. -->
+<dialog id="photoDialog" aria-label="Photo viewer">
+  <button class="close" id="closePhoto" aria-label="Close photo viewer">×</button>
+  <div class="lightbox">
+    <button id="prevPhoto" aria-label="Previous photo">‹</button>
+    <img id="largePhoto" alt="Selected gallery photo">
+    <button id="nextPhoto" aria-label="Next photo">›</button>
+  </div>
+  <p id="counter"></p>
+  
+</dialog>
+
+<script src="sounds.js" defer></script>
+<script src="portfolio.js" defer></script>
+</body>
+</html>

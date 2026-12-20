@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Milo's Jungle Dash</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --lime: #c8f47f; --muted: #a9c4ba; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #f7fff3;
+    background: radial-gradient(ellipse at 50% 0, #2a635d 0, #142e34 50%, #0c2028 100%);
+    display: grid; place-items: center; padding: 20px 14px;
+  }
+  main { width: min(1080px, 100%); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .title { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    display: grid; place-items: center; width: 48px; height: 48px;
+    border-radius: 15px; background: #9de5a0; color: #163c34; font-size: 29px;
+    box-shadow: inset 0 -4px 0 #34865660;
+  }
+  h1 { font-size: clamp(23px, 4vw, 37px); line-height: 1.06; margin: 0; letter-spacing: -1px; }
+  .subtitle { color: #b9dbce; margin: 5px 0 0; font-size: 12px; }
+  .stats { display: flex; gap: 8px; align-items: stretch; }
+  .stat { background: #10272ccc; border: 1px solid #82c3a244; padding: 10px 15px; min-width: 87px; border-radius: 13px; }
+  .stat small { display: block; letter-spacing: 1.4px; font-size: 9px; font-weight: 800; text-transform: uppercase; color: #99c5b1; }
+  .stat strong { display: block; font-size: 22px; line-height: 1.2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  #coins { color: #ffcf66; } #best { color: var(--lime); }
+  .game-shell {
+    position: relative; overflow: hidden;
+    border: 2px solid #a4deae65; border-radius: 24px;
+    background: #b4e5c6; box-shadow: 0 20px 70px #0005, 0 0 0 5px #152f35;
+  }
+  canvas { width: 100%; height: auto; display: block; background: #cdebc4; }
+  .overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end;
+    padding: 24px 7%; background: linear-gradient(90deg, transparent 2%, #233b3330 32%, #183a3466 100%);
+  }
+  .overlay[hidden] { display: none; }
+  .card {
+    max-width: 430px; width: 100%; background: #102e2ceF;
+    border: 1px solid #bdf4bd5c; box-shadow: 0 16px 50px #0d3a3460;
+    border-radius: 23px; padding: 27px; backdrop-filter: blur(8px);
+  }
+  .card h2 { font-size: clamp(26px, 5vw, 46px); margin: 0 0 9px; line-height: 1; letter-spacing: -1.5px; color: #ecffd3; }
+  .card p { font-size: 14px; color: #bbd8c9; line-height: 1.5; margin: 0 0 20px; }
+  button { font: inherit; cursor: pointer; border: none; touch-action: manipulation; }
+  #play {
+    width: 100%; padding: 14px 18px; border-radius: 12px; font-weight: 900; font-size: 17px;
+    color: #14382b; background: var(--lime); box-shadow: 0 4px 0 #5b9b4f;
+  }
+  #play:hover { background: #d9ffa0; } #play:active { transform: translateY(2px); box-shadow: 0 2px 0 #5b9b4f; }
+  button:focus-visible { outline: 3px solid #fff3ad; outline-offset: 4px; }
+  .bottom { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 19px 2px 0; }
+  .keys { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: #c1d8cd; font-size: 13px; }
+  .keys span { display: flex; align-items: center; gap: 6px; }
+  kbd { font: 700 11px system-ui; color: #fff; background: #24464a; border: 1px solid #7eb19773; box-shadow: 0 2px 0 #091a1c; border-radius: 5px; padding: 5px 8px; }
+  .actions { display: flex; gap: 9px; flex-shrink: 0; }
+  .action { background: #25474a; color: #ecffe1; border: 1px solid #83c49f55; border-radius: 10px; padding: 11px 14px; font-size: 13px; font-weight: 750; }
+  .action:hover { background: #34645d; }
+  #jump { background: #addf85; color: #153b2f; font-weight: 900; }
+  .note { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+  @media(max-width: 700px) {
+    body { padding: 14px 10px; place-items: start center; }
+    .top { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 13px; }
+    .stats { width: 100%; } .stat { flex: 1; padding: 7px 12px; min-width: 0; } .stat strong { font-size: 18px; }
+    .game-shell { border-radius: 15px; }
+    .overlay { padding: 12px 4%; align-items: center; justify-content: flex-end; }
+    .card { width: 65%; padding: 13px; border-radius: 14px; }
+    .card h2 { font-size: clamp(18px, 4.8vw, 30px); letter-spacing: -.5px; margin-bottom: 6px; }
+    .card p { font-size: 11px; line-height: 1.35; margin-bottom: 9px; }
+    #play { padding: 9px; font-size: 13px; }
+    .bottom { align-items: stretch; flex-direction: column-reverse; padding-top: 13px; }
+    .actions { width: 100%; } .action { flex: 1; padding: 14px 10px; } #jump { flex: 2; }
+    .keys { gap: 10px; font-size: 11px; }
+  }
+/* Responsive touch controls: the game surface is deliberately touch-active. */
+body { min-height: 0; display: block; padding: clamp(12px, 2vw, 24px); }
+main { margin: 0 auto; }
+.game-shell { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.game-shell:focus-visible { outline: 3px solid #c8f47f; outline-offset: 4px; }
+canvas { touch-action: none; display: block; }
+.action, #play { min-height: 46px; }
+@media (max-width: 700px) {
+  .top { margin-bottom: 12px; }
+  .game-shell { border-radius: 16px; }
+  .overlay { justify-content: center; padding: 12px; background: #173b3455; }
+  .card { width: min(100%, 290px); padding: 16px; }
+  .card h2 { font-size: clamp(24px, 7vw, 32px); }
+  .card p { font-size: 13px; margin-bottom: 12px; }
+  #play { font-size: 15px; min-height: 44px; }
+  .keys { gap: 10px; line-height: 1.5; }
+  .bottom { padding-top: 13px; }
+  .note { font-size: 12px; line-height: 1.5; }
+}
+
+#gameSound { font-size:12px; min-height:46px; white-space:nowrap; }
+@media(max-width:700px) { .actions { flex-wrap:wrap; } .actions .action { min-width:86px; padding:12px 7px; font-size:12px; } #jump { flex:1.5; } }
+@media(max-width:360px) { #gameSound { min-width:80px; } }
+</style>
+</head>
+<body>
+<main>
+  <!-- HTML: the game's title, scoreboard and drawing surface -->
+  <section class="top">
+    <div class="title">
+      <div class="logo" aria-hidden="true">🦕</div>
+      <div><h1>Milo's Jungle Dash</h1><p class="subtitle">Jump, collect golden seeds, and outrun the jungle!</p></div>
+    </div>
+    <div class="stats" aria-label="Game score">
+      <div class="stat"><small>Score</small><strong id="score">0000</strong></div>
+      <div class="stat"><small>Seeds</small><strong id="coins">0</strong></div>
+      <div class="stat"><small>Best</small><strong id="best">0000</strong></div>
+    </div>
+  </section>
+  <div class="game-shell" id="gameSurface" tabindex="0" aria-label="Game area. Tap or press Space to jump.">
+    <canvas id="game" width="960" height="460" aria-label="Milo the dinosaur runs through a colorful jungle. Jump over obstacles and collect seeds."></canvas>
+    <div id="overlay" class="overlay">
+      <div class="card">
+        <h2 id="overlayTitle">Ready, Milo?</h2>
+        <p id="overlayText">Leap over logs and giant mushrooms. Jump twice to reach golden seeds in the air!</p>
+        <button id="play">Play game ▶</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="keys">
+      <span><kbd>Space</kbd> <kbd>↑</kbd> or screen tap: jump / double jump</span>
+      <span><kbd>P</kbd> Pause</span>
+      <span><kbd>Enter</kbd> Restart</span>
+    </div>
+    <div class="actions">
+      <button class="action" id="gameSound" type="button" aria-label="Toggle game sound" aria-pressed="true">🔊 Sound on</button>
+      <button class="action" id="pause" type="button">⏸ Pause</button>
+      <button class="action" id="jump" type="button">↑ Jump</button>
+    </div>
+  </div>
+  <p class="note">Tap the game screen or press Space to start. Tap again to jump, and tap once more in mid-air for a double jump.</p>
+</main>
+
+<script src="sounds.js"></script>
+<script>
+/* JAVASCRIPT: Try changing the values below to customize the game. */
+const GRAVITY = 1900;
+const JUMP_STRENGTH = 730;
+const START_SPEED = 285;
+const MAX_SPEED = 550;
+const DINO_COLOR = "#4dbd88";
+let W = 960;
+const H = 460, GROUND = 374;
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const $ = id => document.getElementById(id);
+
+let state = "ready"; // ready, playing, paused, or over
+let player, obstacles, seeds, particles, distance, speed, seedCount, score, spawnTimer, time;
+let best = 0;
+try { best = Number(localStorage.getItem("milo-jungle-best")) || 0; } catch(e) {}
+let lastFrame = performance.now();
+
+function reset() {
+  player = { x: 125, y: GROUND, vy: 0, jumps: 0 };
+  obstacles = [];
+  seeds = [];
+  particles = [];
+  distance = 0; speed = START_SPEED;
+  seedCount = 0; score = 0; spawnTimer = 1.9; time = 0;
+  updateHUD();
+}
+function updateHUD() {
+  $("score").textContent = String(score).padStart(4, "0");
+  $("coins").textContent = seedCount;
+  $("best").textContent = String(Math.max(best, score)).padStart(4, "0");
+}
+function showOverlay(title, text, buttonText) {
+  $("overlayTitle").textContent = title;
+  $("overlayText").textContent = text;
+  $("play").textContent = buttonText;
+  $("overlay").hidden = false;
+}
+function saveBest() {
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem("milo-jungle-best", best); } catch(e) {}
+  }
+}
+function startGame() {
+  MohitSound.play("start");
+  saveBest();
+  reset();
+  state = "playing";
+  $("overlay").hidden = true;
+  $("pause").textContent = "⏸ Pause";
+}
+function pauseGame() {
+  if (state === "playing" || state === "paused") MohitSound.play("pause");
+  if (state === "playing") {
+    state = "paused";
+    $("pause").textContent = "▶ Resume";
+    showOverlay("Take a breath", "Your jungle adventure is paused.", "Resume ▶");
+  } else if (state === "paused") {
+    state = "playing";
+    $("overlay").hidden = true;
+    $("pause").textContent = "⏸ Pause";
+  }
+}
+function gameOver() {
+  MohitSound.play("over");
+  state = "over";
+  saveBest();
+  updateHUD();
+  showOverlay("Great run!", "Score: " + score + "  •  Golden seeds: " + seedCount + "  •  Best: " + best, "Try again ↻");
+}
+
+/* 1. Jumping physics */
+function jump() {
+  if (state === "ready" || state === "over") { startGame(); return; }
+  if (state === "paused") { pauseGame(); return; }
+  if (player.jumps < 2) {
+    MohitSound.play(player.jumps === 0 ? "jump" : "double");
+    player.vy = -JUMP_STRENGTH * (player.jumps === 0 ? 1 : .87);
+    player.jumps++;
+    burst(player.x + 35, player.y - 5, "#f5e2a4", 7);
+  }
+}
+
+/* 2. Obstacles and collectible seeds */
+function spawnObstacle() {
+  const kinds = [
+    { kind: "mushroom", w: 54, h: 54 },
+    { kind: "log", w: 68, h: 40 },
+    { kind: "rocks", w: 58, h: 43 }
+  ];
+  const type = kinds[Math.floor(Math.random() * kinds.length)];
+  const x = W + 50;
+  obstacles.push({ ...type, x, y: GROUND - type.h });
+
+  // Three seeds appear above an obstacle to reward a good jump.
+  for (let i = 0; i < 3; i++) {
+    seeds.push({ x: x - 16 + i * 34, y: GROUND - 118 - (i === 1 ? 24 : 0), collected: false });
+  }
+}
+function overlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x &&
+         a.y < b.y + b.h && a.y + a.h > b.y;
+}
+function burst(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 50 + Math.random() * 110;
+    particles.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s-40, life:.45 + Math.random()*.25, color});
+  }
+}
+
+/* 3. Update the world, about 60 times every second. */
+function update(dt) {
+  if (state !== "playing") return;
+  time += dt;
+  speed = Math.min(MAX_SPEED, START_SPEED + time * 5.5);
+  distance += speed * dt;
+  score = Math.floor(distance / 12) + seedCount * 15;
+
+  player.vy += GRAVITY * dt;
+  player.y += player.vy * dt;
+  if (player.y >= GROUND) {
+    if (player.vy > 160) burst(player.x + 35, GROUND-4, "#e0c98c", 6);
+    player.y = GROUND;
+    player.vy = 0;
+    player.jumps = 0;
+  }
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnObstacle();
+    spawnTimer = 1.3 + Math.random() * .7;
+  }
+
+  const hit = {x:player.x+14, y:player.y-62, w:46, h:53};
+  for (const o of obstacles) {
+    o.x -= speed * dt;
+    if (overlap(hit, {x:o.x+8, y:o.y+8, w:o.w-16, h:o.h-8})) {
+      gameOver();
+      return;
+    }
+  }
+  for (const seed of seeds) {
+    seed.x -= speed * dt;
+    if (!seed.collected && overlap(hit,{x:seed.x-16,y:seed.y-16,w:32,h:32})) {
+      seed.collected = true;
+      seedCount++;
+      MohitSound.play("seed");
+      burst(seed.x, seed.y, "#ffda75", 12);
+    }
+  }
+  score = Math.floor(distance / 12) + seedCount * 15;
+  obstacles = obstacles.filter(o => o.x + o.w > -50);
+  seeds = seeds.filter(s => !s.collected && s.x > -30);
+  for (const p of particles) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt;
+  }
+  particles = particles.filter(p => p.life > 0);
+  updateHUD();
+}
+
+/* 4. Drawing helpers — all artwork is created with Canvas. */
+function circle(x,y,r,color) {
+  ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+}
+function ellipse(x,y,rx,ry,color,angle=0) {
+  ctx.fillStyle=color; ctx.beginPath(); ctx.ellipse(x,y,rx,ry,angle,0,Math.PI*2); ctx.fill();
+}
+function path(color, draw) {
+  ctx.fillStyle=color; ctx.beginPath(); draw(ctx); ctx.closePath(); ctx.fill();
+}
+function line(color,width,draw) {
+  ctx.strokeStyle=color; ctx.lineWidth=width; ctx.lineCap="round";
+  ctx.beginPath(); draw(ctx); ctx.stroke();
+}
+function roundRect(x,y,w,h,r,color) {
+  path(color,p=>p.roundRect(x,y,w,h,r));
+}
+function wrap(n, period) { return ((n%period)+period)%period; }
+
+function cloud(x,y,scale) {
+  ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
+  ellipse(0,0,51,17,"#fff9d9cc");
+  circle(-25,-9,17,"#fff9d9cc"); circle(0,-15,25,"#fff9d9cc"); circle(27,-8,19,"#fff9d9cc");
+  ctx.restore();
+}
+
+function hill(x,y,w,h,color) {
+  path(color,p=>{p.moveTo(x,y);p.bezierCurveTo(x+w*.12,y-h*.50,x+w*.26,y-h,x+w*.51,y-h);
+    p.bezierCurveTo(x+w*.78,y-h,x+w*.88,y-h*.42,x+w,y);p.lineTo(x+w,y+90);p.lineTo(x,y+90);});
+}
+
+function palm(x,y,h, color, trunk) {
+  ctx.save(); ctx.translate(x,y); const s=h/130; ctx.scale(s,s);
+  line(trunk,9,p=>{p.moveTo(0,0);p.quadraticCurveTo(-11,-50,4,-112);});
+  const fronds=[[-63,-91,-42,-135],[-61,-120,-33,-149],[-22,-160,-9,-148],[37,-152,23,-145],[63,-123,42,-135],[52,-91,38,-118]];
+  for (const [tx,ty,cx,cy] of fronds) {
+    path(color,p=>{p.moveTo(4,-113);p.quadraticCurveTo(cx,cy,tx,ty);p.quadraticCurveTo(cx+6,cy+24,4,-113);});
+  }
+  circle(2,-111,5,trunk);
+  ctx.restore();
+}
+function fern(x,y,s,color) {
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  for(let i=-2;i<=2;i++){
+    ctx.save();ctx.rotate(i*.31);
+    path(color,p=>{p.moveTo(0,0);p.quadraticCurveTo(-12,-17,0,-39);p.quadraticCurveTo(12,-16,0,0);});
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawBackground() {
+  const sky = ctx.createLinearGradient(0,0,0,GROUND);
+  sky.addColorStop(0,"#75cac4"); sky.addColorStop(.58,"#c4e9bf"); sky.addColorStop(1,"#f5e1a5");
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+
+  circle(W*.78,96,75,"#ffefbd55"); circle(W*.78,96,63,"#ffe7a3");
+  cloud(100-wrap(distance*.045,1250),65,1);
+  cloud(420-wrap(distance*.045,1250),110,.7);
+  cloud(965-wrap(distance*.045,1250),48,1.15);
+  cloud(1350-wrap(distance*.045,1250),65,.9);
+
+  // Distant mountains scroll more slowly than nearby trees (parallax).
+  for (let i=-1;i<4;i++) {
+    let x=i*380-wrap(distance*.12,380);
+    hill(x,310,410,164+(i%2)*22,"#79bfb0");
+    hill(x+155,330,370,137,"#8dcbb5");
+  }
+  for (let i=-1;i<5;i++) {
+    let x=i*275-wrap(distance*.25,275);
+    hill(x,363,320,100+(i%2)*29,"#4eaa91");
+    hill(x+95,372,270,68,"#5fb098");
+  }
+
+  // A narrow ribbon of jungle silhouettes behind the trail.
+  for(let i=-1;i<9;i++) {
+    const x=i*150-wrap(distance*.43,150);
+    palm(x,GROUND,112+(i%3)*16,"#318675","#438773");
+    fern(x+61,GROUND,1.1,"#3b997c");
+    fern(x+93,GROUND,.8,"#4aa98a");
+  }
+  for(let i=-1;i<10;i++) {
+    const x=i*125-wrap(distance*.64,125);
+    hill(x,GROUND,145,26+(i%3)*12,"#207c65");
+    fern(x+34,GROUND,.75,"#1d795e");
+  }
+
+  // The path, grass edge, small stones and texture.
+  ctx.fillStyle="#b28758";ctx.fillRect(0,GROUND,W,H-GROUND);
+  ctx.fillStyle="#dcb881";ctx.fillRect(0,GROUND+5,W,48);
+  ctx.fillStyle="#75b875";ctx.fillRect(0,GROUND-4,W,9);
+  ctx.fillStyle="#4d956b";ctx.fillRect(0,GROUND+3,W,4);
+  for(let i=-1;i<24;i++) {
+    const x=i*45-wrap(distance,45);
+    const y=GROUND+19+(i%3)*11;
+    ellipse(x,y,5+(i%2)*4,2,"#9a79544d");
+    if (i%3===0) ellipse(x+15,GROUND+60,12,2,"#805c4255");
+  }
+  for(let i=-1;i<13;i++){
+    const x=i*93-wrap(distance,93);
+    line("#80bd78",2,p=>{p.moveTo(x,GROUND);p.lineTo(x-6,GROUND-9);p.moveTo(x,GROUND);p.lineTo(x+4,GROUND-12);});
+  }
+  ctx.fillStyle="#825e492f";ctx.fillRect(0,GROUND+53,W,3);
+}
+
+function drawMilo() {
+  const airborne=player.jumps>0;
+  const stride=state==="playing"&&!airborne ? Math.sin(time*18)*7 : 0;
+  const y=player.y;
+  // Shadow grows fainter as Milo jumps.
+  ctx.save();ctx.globalAlpha=Math.max(.12,.29-(GROUND-y)*.001);
+  ellipse(player.x+37,GROUND+3,31-(GROUND-y)*.07 > 9 ? 31-(GROUND-y)*.07 : 9,5,"#324b36");
+  ctx.restore();
+
+  ctx.save();ctx.translate(player.x,y);
+  if (airborne) ctx.rotate(Math.max(-.16,Math.min(.16,player.vy/4000)));
+  // Tail, scales and back leg
+  path("#2d966c",p=>{p.moveTo(22,-24);p.quadraticCurveTo(-12,-21,-24,-45);p.quadraticCurveTo(-10,-42,13,-42);p.lineTo(35,-38);});
+  const plates=[[8,-40],[16,-53],[27,-62]];
+  plates.forEach(([x,y])=>path("#edb34f",p=>{p.moveTo(x-7,y+10);p.lineTo(x-1,y-5);p.quadraticCurveTo(x+4,y-9,x+10,y+8);}));
+  roundRect(24-stride,-18,17,18,6,"#237a5c");
+  roundRect(20-stride,-7,25,8,4,"#237a5c");
+
+  // Body, soft belly, friendly rounded head and snout.
+  ellipse(30,-29,28,26,DINO_COLOR);
+  ellipse(40,-24,15,19,"#c8e6a0",-.22);
+  roundRect(37+stride,-18,18,19,6,"#329e73");
+  roundRect(35+stride,-7,26,8,4,"#329e73");
+  for(let i=0;i<3;i++) circle(53+stride-i*5,-3,2,"#d9edb7");
+
+  path("#d77b47",p=>{p.moveTo(35,-47);p.lineTo(5,-53);p.lineTo(-10,-42);p.lineTo(13,-37);p.lineTo(32,-39);});
+  ellipse(48,-46,19,8,"#ed884f",-.15);
+  ellipse(51,-57,24,22,DINO_COLOR,-.1);
+  ellipse(66,-53,18,13,DINO_COLOR);
+  ellipse(67,-47,14,8,"#98d9a0");
+  circle(57,-63,9,"#f8ffdb");
+  circle(60,-63,4.7,"#203e35");circle(62,-65,1.5,"#ffffff");
+  circle(77,-57,2.5,"#247759");
+  line("#206c56",2,p=>{p.moveTo(63,-46);p.quadraticCurveTo(70,-42,77,-47);});
+  roundRect(47,-39,12,10,5,"#369d72");
+  ctx.restore();
+}
+
+function drawObstacle(o) {
+  const x=o.x, y=o.y;
+  ellipse(x+o.w/2,GROUND+2,o.w*.51,5,"#49644550");
+  if(o.kind==="mushroom"){
+    roundRect(x+20,y+21,17,o.h-21,8,"#f1d3a2");
+    ellipse(x+29,y+19,28,13,"#984c5c");
+    path("#e77973",p=>{p.moveTo(x,y+19);p.bezierCurveTo(x+6,y-11,x+42,y-11,x+54,y+19);p.quadraticCurveTo(x+27,y+26,x,y+19);});
+    ellipse(x+19,y+8,6,4,"#ffe7b7",-.3);ellipse(x+37,y+12,6,5,"#ffe7b7",.5);
+    ellipse(x+29,y+29,5,3,"#dcba8b");
+  }else if(o.kind==="log"){
+    roundRect(x+7,y+5,o.w-10,o.h-5,15,"#875338");
+    ellipse(x+o.w-16,y+22,15,17,"#c18c58");
+    ellipse(x+o.w-16,y+22,9,11,"#a66e43");
+    ellipse(x+o.w-16,y+22,5,7,"#c18c58");
+    line("#b07d50",3,p=>{p.moveTo(x+12,y+12);p.lineTo(x+38,y+12);p.moveTo(x+17,y+24);p.lineTo(x+39,y+24);});
+    fern(x+10,y+13,.37,"#70ab69");
+  }else{
+    path("#75958b",p=>{p.moveTo(x,y+o.h);p.lineTo(x+7,y+18);p.lineTo(x+20,y+4);p.lineTo(x+40,y+9);p.lineTo(x+55,y+28);p.lineTo(x+58,y+o.h);});
+    path("#9eb2a0",p=>{p.moveTo(x+7,y+18);p.lineTo(x+20,y+4);p.lineTo(x+40,y+9);p.lineTo(x+31,y+17);p.lineTo(x+18,y+30);});
+    path("#526f69",p=>{p.moveTo(x+31,y+17);p.lineTo(x+40,y+9);p.lineTo(x+55,y+28);p.lineTo(x+58,y+o.h);p.lineTo(x+35,y+o.h);});
+    fern(x+5,y+o.h,.32,"#9dc77d");
+  }
+}
+function drawSeed(s) {
+  const bob=Math.sin(time*5+s.x*.04)*3;
+  ctx.save();ctx.translate(s.x,s.y+bob);
+  circle(0,0,17,"#ffe8a34a");
+  circle(0,0,12,"#cc8738");
+  circle(0,-1,10,"#ffcf61");
+  path("#fff0ac",p=>{p.moveTo(0,-8);p.lineTo(3,-2);p.lineTo(8,0);p.lineTo(3,2);p.lineTo(0,8);p.lineTo(-3,2);p.lineTo(-8,0);p.lineTo(-3,-2);});
+  ctx.restore();
+}
+function draw() {
+  drawBackground();
+  seeds.forEach(drawSeed);
+  obstacles.forEach(drawObstacle);
+  drawMilo();
+  for (const p of particles) {
+    ctx.save();ctx.globalAlpha=Math.min(1,p.life*2.7);circle(p.x,p.y,3,p.color);ctx.restore();
+  }
+  // Foreground leaves create a sense of depth.
+  fern(0, H+8, 2.1,"#396f55");
+  fern(W-10,H+8,2.2,"#396f55");
+  fern(W-46,H+14,1.3,"#528763");
+}
+
+/* 5. The animation loop and controls */
+function frame(now) {
+  const dt = Math.min((now-lastFrame)/1000, .035);
+  lastFrame = now;
+  update(Math.max(0,dt));
+  draw();
+  requestAnimationFrame(frame);
+}
+
+$("play").addEventListener("click", () => {
+  if (state === "paused") pauseGame(); else startGame();
+});
+$("jump").addEventListener("click", jump);
+MohitSound.bindToggle($("gameSound"));
+$("pause").addEventListener("click", pauseGame);
+// A tap anywhere on the game scene starts, jumps or restarts. Pointer events work
+// with Android, iOS and a mouse. The fallback supports older touch browsers.
+const surface = $("gameSurface");
+function tapGame(event) {
+  if (event.target.closest && event.target.closest("button")) return;
+  if (event.isPrimary === false || (event.button !== undefined && event.button !== 0)) return;
+  if (event.cancelable) event.preventDefault();
+  try { surface.focus({preventScroll:true}); } catch(e) {}
+  jump();
+}
+if (window.PointerEvent) { surface.addEventListener("pointerdown", tapGame, {passive:false}); }
+else {
+  surface.addEventListener("touchstart", tapGame, {passive:false});
+  surface.addEventListener("mousedown", tapGame);
+}
+// A portrait phone gets a taller, zoomed game scene, not a tiny compressed strip.
+function fitCanvas() {
+  const width = surface.clientWidth;
+  if (!width) return;
+  const next = width < 700 ? Math.max(550, Math.min(960, Math.round(width * 1.65))) : 960;
+  if (next !== W) {
+    W = next; canvas.width = W; canvas.height = H;
+    if (state === "playing") pauseGame();
+  }
+}
+// Tell the portfolio the real height to avoid blank space or clipped controls.
+function reportHeight() {
+  if (window.parent === window) return;
+  const bottom = document.querySelector("main").getBoundingClientRect().bottom;
+  const pad = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+  window.parent.postMessage({type:"milo-game-height",height:Math.ceil(bottom+pad+2)}, "*");
+}
+function resizeGame(){fitCanvas();requestAnimationFrame(reportHeight);}
+window.addEventListener("resize", resizeGame);
+if (typeof ResizeObserver !== "undefined") {
+  const observer = new ResizeObserver(resizeGame);
+  observer.observe(document.querySelector("main"));
+}
+document.addEventListener("keydown", e => {
+  const key=e.key.toLowerCase();
+  if (key===" " || key==="arrowup" || key==="w") {
+    e.preventDefault();
+    if (!e.repeat) jump();
+  } else if(key==="p" || key==="escape") {
+    if (!e.repeat) pauseGame();
+  } else if(key==="enter" && !e.repeat) {
+    e.preventDefault(); startGame();
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    saveBest();
+    if (state==="playing") pauseGame();
+  }
+});
+reset();
+fitCanvas();
+requestAnimationFrame(reportHeight);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
